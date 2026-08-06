@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Band Name Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0d0c0f;
+    --paper: #f3ecd7;
+    --hot: #ff3d78;
+    --hot-deep: #c81a5c;
+    --volt: #d7ff3d;
+    --ink-text: #1c1710;
+    --tape: rgba(238, 231, 205, 0.9);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,61,120,0.10), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(215,255,61,0.07), transparent 45%),
+      var(--ink);
+    color: var(--ink-text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 16px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.3;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.4'/%3E%3C/svg%3E");
+  }
+
+  .flyer {
+    position: relative;
+    width: 100%;
+    max-width: 420px;
+    background: var(--paper);
+    padding: 36px 26px 30px;
+    transform: rotate(-1.2deg);
+    clip-path: polygon(
+      0% 2%, 4% 0%, 9% 1.6%, 15% 0.3%, 21% 1.4%, 27% 0%, 33% 1.7%, 39% 0.2%,
+      45% 1.4%, 51% 0%, 57% 1.6%, 63% 0.3%, 69% 1.4%, 75% 0%, 81% 1.7%, 87% 0.2%,
+      93% 1.4%, 100% 0%,
+      100% 100%, 0% 100%
+    );
+    box-shadow: 0 30px 60px rgba(0,0,0,0.45), 0 8px 20px rgba(0,0,0,0.35);
+  }
+
+  .tape {
+    position: absolute;
+    width: 74px;
+    height: 26px;
+    background: var(--tape);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  }
+  .tape.left { top: -12px; left: 18px; transform: rotate(-8deg); }
+  .tape.right { top: -10px; right: 14px; transform: rotate(6deg); }
+
+  .eyebrow {
+    font-family: 'Permanent Marker', cursive;
+    color: var(--hot-deep);
+    font-size: 15px;
+    transform: rotate(-2deg);
+    display: inline-block;
+    margin: 8px 0 0 2px;
+  }
+
+  h1 {
+    font-family: 'Anton', sans-serif;
+    text-transform: uppercase;
+    font-size: clamp(34px, 9vw, 46px);
+    line-height: 0.92;
+    letter-spacing: 0.5px;
+    margin: 8px 0 4px;
+  }
+  h1 span { display: block; }
+  h1 span:nth-child(2) { color: var(--hot-deep); }
+
+  .sub {
+    font-size: 13.5px;
+    line-height: 1.4;
+    margin: 10px 0 28px;
+    max-width: 34ch;
+    color: #43392b;
+  }
+
+  .field { margin-bottom: 18px; }
+
+  label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: #6b5f4a;
+  }
+
+  input {
+    width: 100%;
+    border: none;
+    border-bottom: 2.5px solid var(--ink-text);
+    background: transparent;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    padding: 6px 2px 8px;
+    color: var(--ink-text);
+  }
+  input::placeholder { color: #a89a7c; font-weight: 500; }
+  input:focus { outline: none; border-bottom-color: var(--hot-deep); }
+  input:focus-visible { outline: 2px solid var(--hot-deep); outline-offset: 3px; }
+
+  .note {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 13px;
+    color: var(--hot-deep);
+    margin-top: 8px;
+    min-height: 18px;
+    transform: rotate(-1deg);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .note.show { opacity: 1; }
+
+  button.stamp {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 16px 10px;
+    background: var(--ink-text);
+    color: var(--paper);
+    border: none;
+    font-family: 'Anton', sans-serif;
+    font-size: 18px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transform: rotate(0.6deg);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  button.stamp:hover { background: var(--hot-deep); }
+  button.stamp:active { transform: rotate(0.6deg) scale(0.97); }
+  button.stamp:focus-visible { outline: 3px solid var(--hot-deep); outline-offset: 3px; }
+
+  .reveal {
+    margin-top: 26px;
+    border: 3px solid var(--ink-text);
+    padding: 18px 16px 20px;
+    text-align: center;
+    position: relative;
+    opacity: 0;
+    transform: scale(0.85) rotate(-4deg);
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(.2,1.4,.4,1);
+  }
+  .reveal.show { opacity: 1; transform: scale(1) rotate(-1.5deg); }
+
+  .reveal .tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--hot-deep);
+    text-transform: uppercase;
+  }
+
+  .reveal .name {
+    font-family: 'Anton', sans-serif;
+    text-transform: uppercase;
+    font-size: clamp(26px, 7.5vw, 34px);
+    line-height: 1.05;
+    margin-top: 6px;
+    word-break: break-word;
+  }
+
+  .remix {
+    margin-top: 16px;
+    background: none;
+    border: 1.5px dashed #8a7c60;
+    color: #6b5f4a;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    cursor: pointer;
+    border-radius: 999px;
+  }
+  .remix:hover { border-color: var(--hot-deep); color: var(--hot-deep); }
+  .remix:focus-visible { outline: 2px solid var(--hot-deep); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+  <main class="flyer">
+    <div class="tape left"></div>
+    <div class="tape right"></div>
+
+    <span class="eyebrow">yo, what is up —</span>
+    <h1><span>Band Name</span><span>Generator</span></h1>
+    <p class="sub">Welcome! Answer three questions and we'll stamp out your band name on the spot.</p>
+
+    <div class="field">
+      <label for="name">what's your name, bro?</label>
+      <input id="name" type="text" placeholder="e.g. Jordan" autocomplete="off">
+      <div class="note" id="nameNote"></div>
+    </div>
+
+    <div class="field">
+      <label for="city">city you grew up in</label>
+      <input id="city" type="text" placeholder="e.g. Tucson" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="color">favorite color</label>
+      <input id="color" type="text" placeholder="e.g. Crimson" autocomplete="off">
+    </div>
+
+    <button class="stamp" id="generate" type="button">Stamp My Band Name</button>
+
+    <div class="reveal" id="reveal">
+      <div class="tag">your band could be called</div>
+      <div class="name" id="bandName">—</div>
+      <button class="remix" id="remix" type="button">try another combo →</button>
+    </div>
+  </main>
+
+<script>
+  const nameInput = document.getElementById('name');
+  const cityInput = document.getElementById('city');
+  const colorInput = document.getElementById('color');
+  const nameNote = document.getElementById('nameNote');
+  const generateBtn = document.getElementById('generate');
+  const remixBtn = document.getElementById('remix');
+  const reveal = document.getElementById('reveal');
+  const bandName = document.getElementById('bandName');
+
+  const templates = [
+    (c, k) => `${c} ${k}`,
+    (c, k) => `The ${k} ${c}s`,
+    (c, k) => `${c} & The ${k}s`,
+    (c, k) => `${k} ${c} Riot`
+  ];
+  let templateIndex = 0;
+
+  nameInput.addEventListener('input', () => {
+    const val = nameInput.value.trim();
+    if (val) {
+      nameNote.textContent = `yo that name is really cool, ${val}!`;
+      nameNote.classList.add('show');
+    } else {
+      nameNote.classList.remove('show');
+    }
+  });
+
+  function fallback(val, backup) {
+    return val.trim() ? val.trim() : backup;
+  }
+
+  function stampName() {
+    const city = fallback(cityInput.value, 'Nowhere');
+    const color = fallback(colorInput.value, 'Blank');
+    templateIndex = 0;
+    bandName.textContent = templates[templateIndex](city, color);
+    reveal.classList.remove('show');
+    void reveal.offsetWidth;
+    reveal.classList.add('show');
+    reveal.dataset.city = city;
+    reveal.dataset.color = color;
+  }
+
+  generateBtn.addEventListener('click', stampName);
+
+  [nameInput, cityInput, colorInput].forEach(el => {
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter') stampName();
+    });
+  });
+
+  remixBtn.addEventListener('click', () => {
+    const city = reveal.dataset.city || 'Nowhere';
+    const color = reveal.dataset.color || 'Blank';
+    templateIndex = (templateIndex + 1) % templates.length;
+    bandName.textContent = templates[templateIndex](city, color);
+  });
+</script>
+</body>
+</html>
